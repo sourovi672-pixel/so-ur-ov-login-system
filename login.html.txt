@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SO UR OV Login System</title>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        body{
+            margin:0;
+            font-family:Arial;
+            background: radial-gradient(circle at top, #1e293b, #0f172a);
+            color:white;
+            text-align:center;
+        }
+
+        .box{
+            width:340px;
+            margin:90px auto;
+            padding:25px;
+            background: rgba(30, 41, 59, 0.9);
+            border-radius:16px;
+            box-shadow: 0 0 20px #38bdf8;
+            border:1px solid #38bdf8;
+        }
+
+        h2{
+            color:#38bdf8;
+            text-shadow:0 0 10px #38bdf8;
+        }
+
+        input{
+            width:90%;
+            padding:12px;
+            margin:8px;
+            border-radius:8px;
+            border:none;
+            outline:none;
+            background:#0f172a;
+            color:white;
+            border:1px solid #334155;
+        }
+
+        input:focus{
+            border:1px solid #38bdf8;
+            box-shadow:0 0 10px #38bdf8;
+        }
+
+        button{
+            width:95%;
+            padding:12px;
+            margin-top:10px;
+            border:none;
+            border-radius:8px;
+            cursor:pointer;
+            font-weight:bold;
+        }
+
+        .login{
+            background:linear-gradient(45deg,#3b82f6,#38bdf8);
+            color:white;
+            box-shadow:0 0 10px #3b82f6;
+        }
+
+        .reg{
+            background:linear-gradient(45deg,#22c55e,#16a34a);
+            color:white;
+            box-shadow:0 0 10px #22c55e;
+        }
+
+        .login:hover,.reg:hover{
+            transform:scale(1.03);
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <!-- 🔥 UPDATED TITLE -->
+    <h2>🔥 SO UR OV LOGIN SYSTEM</h2>
+
+    <input id="email" placeholder="Email">
+    <input id="pass" type="password" placeholder="Password">
+
+    <button class="login" onclick="login()">LOGIN</button>
+    <button class="reg" onclick="register()">REGISTER</button>
+
+</div>
+
+<script>
+
+const firebaseConfig = {
+    apiKey: "YOUR_KEY",
+    authDomain: "YOUR_DOMAIN",
+    projectId: "YOUR_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+
+// 🔐 REGISTER
+function register(){
+
+    let email = document.getElementById("email").value;
+    let pass = document.getElementById("pass").value;
+
+    if(!email || !pass){
+        alert("Email & Password দাও boss 😎");
+        return;
+    }
+
+    auth.createUserWithEmailAndPassword(email, pass)
+    .then(async(user)=>{
+
+        await db.collection("users").doc(user.user.uid).set({
+            email: email,
+            createdAt: new Date().toString()
+        });
+
+        alert("✅ Register Success");
+        location.href="dashboard.html";
+
+    })
+    .catch(e=>{
+        alert("❌ " + e.message);
+    });
+}
+
+
+// 🔑 LOGIN
+function login(){
+
+    auth.signInWithEmailAndPassword(
+        email.value,
+        pass.value
+    )
+    .then(()=>{
+        alert("🔥 Login Success");
+        location.href="dashboard.html";
+    })
+    .catch(e=>{
+        alert("❌ " + e.message);
+    });
+}
+
+</script>
+
+</body>
+</html>
